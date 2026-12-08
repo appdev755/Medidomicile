@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0d9488">
+<title>MediDomicile – Médicaments livrés chez vous</title>
+<meta name="description" content="Commandez vos médicaments et recevez-les à domicile en Côte d’Ivoire. Simple, rapide, via WhatsApp.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💊</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#0d9488;--primary-dark:#0f766e;--primary-light:#ccfbf1;
+  --bg:#f0fdfa;--card:#fff;--text:#134e4a;--text-muted:#52726e;--border:#cfe3df;
+  --danger:#b91c1c;--danger-bg:#fef2f2;
+  --warning-bg:#fef3c7;--warning-border:#fcd34d;--warning-text:#92400e;
+  --shadow:0 10px 40px -10px rgba(13,148,136,.18);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;min-height:100vh}
+[hidden]{display:none!important}
+
+.header{background:linear-gradient(135deg,#0d9488,#0f766e);color:#fff;padding:28px 20px 40px;text-align:center;position:relative;overflow:hidden}
+.header::before{content:'';position:absolute;top:-50%;right:-20%;width:300px;height:300px;background:rgba(255,255,255,.08);border-radius:50%}
+.header::after{content:'';position:absolute;bottom:-30%;left:-10%;width:200px;height:200px;background:rgba(255,255,255,.06);border-radius:50%}
+.logo{display:inline-flex;align-items:center;gap:10px;margin-bottom:8px;position:relative;z-index:1}
+.logo-icon{width:42px;height:42px;background:#fff;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px}
+.logo-text{font-size:1.5rem;font-weight:700;letter-spacing:-.5px}
+.tagline{font-size:.95rem;opacity:.95;position:relative;z-index:1;max-width:290px;margin:0 auto}
+
+.main{max-width:480px;margin:-24px auto 24px;padding:0 16px;position:relative;z-index:2}
+.card{background:var(--card);border-radius:20px;padding:26px 20px;box-shadow:var(--shadow);border:1px solid rgba(13,148,136,.08)}
+
+.warning{background:var(--warning-bg);border:1px solid var(--warning-border);color:var(--warning-text);padding:14px 16px;border-radius:12px;font-size:.85rem;margin-bottom:22px;display:flex;gap:10px;align-items:flex-start}
+.warning a{color:inherit;font-weight:700}
+.section-title{font-size:1.2rem;font-weight:700;margin-bottom:4px}
+.section-desc{font-size:.9rem;color:var(--text-muted);margin-bottom:22px}
+
+.form-group{margin-bottom:18px}
+label{display:block;font-weight:600;font-size:.875rem;margin-bottom:7px}
+label .optional{font-weight:400;color:var(--text-muted);font-size:.8rem}
+input[type=text],input[type=tel],select,textarea{width:100%;padding:13px 15px;border:1.5px solid var(--border);border-radius:12px;font-size:1rem;font-family:inherit;background:#fafefd;color:var(--text);transition:border-color .2s,box-shadow .2s,background .2s;-webkit-appearance:none;appearance:none}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%230f766e' stroke-width='2'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--primary);background-color:#fff;box-shadow:0 0 0 3px rgba(13,148,136,.15)}
+textarea{min-height:88px;resize:vertical}
+.field-error input,.field-error select,.field-error textarea{border-color:var(--danger);background-color:var(--danger-bg)}
+.error-msg{display:none;color:var(--danger);font-size:.8rem;margin-top:6px;font-weight:500}
+.field-error .error-msg{display:block}
+.hint{font-size:.78rem;color:var(--text-muted);margin-top:6px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+/* Ordonnance */
+.file-upload{position:relative}
+.file-upload input[type=file]{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.file-label{display:flex;align-items:center;justify-content:center;gap:10px;padding:16px;border:2px dashed var(--border);border-radius:12px;background:#f8fefc;color:var(--text-muted);font-size:.95rem;transition:all .2s}
+.file-upload:hover .file-label,.file-upload:focus-within .file-label{border-color:var(--primary);background:var(--primary-light);color:var(--primary-dark)}
+.preview{display:flex;align-items:center;gap:12px;padding:10px;border:1.5px solid var(--primary);background:var(--primary-light);border-radius:12px}
+.preview img{width:56px;height:56px;object-fit:cover;border-radius:8px;flex-shrink:0;background:#fff}
+.preview .name{flex:1;min-width:0;font-size:.88rem;font-weight:500;color:var(--primary-dark);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.preview .name small{display:block;font-weight:400;color:var(--text-muted)}
+.btn-link{background:none;border:none;color:var(--danger);font:inherit;font-size:.85rem;font-weight:600;cursor:pointer;padding:8px}
+
+.btn-whatsapp,.btn-secondary{width:100%;padding:16px 20px;border:none;border-radius:14px;font-size:1.05rem;font-weight:600;font-family:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:12px;transition:transform .15s,box-shadow .2s;text-decoration:none}
+.btn-whatsapp{margin-top:10px;background:linear-gradient(135deg,#25D366,#1da851);color:#fff;box-shadow:0 6px 20px rgba(37,211,102,.35)}
+.btn-whatsapp:hover{transform:translateY(-1px)}
+.btn-whatsapp:active{transform:none}
+.btn-whatsapp svg{width:24px;height:24px;flex-shrink:0}
+.btn-secondary{margin-top:10px;background:#fff;color:var(--primary-dark);border:1.5px solid var(--primary);font-size:.98rem;padding:14px 18px}
+.btn-secondary:hover{background:var(--primary-light)}
+button:focus-visible,a:focus-visible{outline:3px solid #0d9488;outline-offset:2px}
+
+.notes{margin-top:24px;padding-top:20px;border-top:1px solid var(--border)}
+.notes ul{list-style:none;font-size:.82rem;color:var(--text-muted)}
+.notes li{padding:6px 0 6px 22px;position:relative}
+.notes li::before{content:'✓';position:absolute;left:0;color:var(--primary);font-weight:700}
+
+/* Écran de succès */
+.success h2{font-size:1.2rem;margin-bottom:6px}
+.success p{font-size:.92rem;color:var(--text-muted);margin-bottom:14px}
+.steps{list-style:none;counter-reset:s;margin:0 0 6px}
+.steps li{counter-increment:s;position:relative;padding:10px 0 10px 40px;font-size:.92rem}
+.steps li::before{content:counter(s);position:absolute;left:0;top:9px;width:28px;height:28px;border-radius:50%;background:var(--primary-light);color:var(--primary-dark);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:.85rem}
+.recap{background:#f8fefc;border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:.82rem;white-space:pre-wrap;color:var(--text-muted);max-height:180px;overflow:auto;margin:10px 0}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#134e4a;color:#fff;padding:12px 18px;border-radius:12px;font-size:.9rem;opacity:0;pointer-events:none;transition:all .25s;z-index:50;max-width:90%;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.footer{text-align:center;padding:12px 16px 40px;font-size:.8rem;color:var(--text-muted)}
+
+@media (max-width:380px){.row{grid-template-columns:1fr}.card{padding:22px 16px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="logo"><div class="logo-icon" aria-hidden="true">💊</div><div class="logo-text">MediDomicile</div></div>
+  <p class="tagline">Vos médicaments livrés chez vous, simplement.</p>
+</header>
+
+<main class="main">
+  <div class="card">
+    <div class="warning" role="note">
+      <span style="font-size:1.2rem" aria-hidden="true">⚠️</span>
+      <div><strong>Urgence vitale ?</strong><br>Difficulté à respirer, perte de connaissance, forte hémorragie → appelez le <a href="tel:185">185</a> (SAMU) ou allez aux urgences.</div>
+    </div>
+
+    <!-- Formulaire -->
+    <section id="formView">
+      <h2 class="section-title">Commande de médicaments</h2>
+      <p class="section-desc">Remplissez le formulaire. Un acompte vous sera demandé avant le déplacement du livreur.</p>
+
+      <form id="orderForm" novalidate>
+        <div class="form-group" data-field>
+          <label for="medicaments">Médicaments demandés *</label>
+          <textarea id="medicaments" placeholder="Ex : Amoxicilline 500 mg (2 boîtes), Paracétamol 1 g, sirop contre la toux…" required></textarea>
+          <div class="error-msg">Indiquez au moins un médicament.</div>
+        </div>
+
+        <div class="form-group">
+          <label for="ordonnance">Photo de l’ordonnance <span class="optional">(fortement recommandée)</span></label>
+          <div class="file-upload" id="uploadZone">
+            <input type="file" id="ordonnance" accept="image/*">
+            <div class="file-label"><span aria-hidden="true">📷</span><span>Prendre ou choisir une photo</span></div>
+          </div>
+          <div class="preview" id="preview" hidden>
+            <img id="previewImg" alt="Aperçu de l’ordonnance">
+            <div class="name"><span id="previewName"></span><small id="previewSize"></small></div>
+            <button type="button" class="btn-link" id="removeFile">Retirer</button>
+          </div>
+          <div class="error-msg" id="fileError" style="display:none"></div>
+        </div>
+
+        <div class="form-group" data-field>
+          <label for="nom">Nom complet *</label>
+          <input type="text" id="nom" placeholder="Nom et prénom" autocomplete="name" required>
+          <div class="error-msg">Indiquez votre nom et prénom.</div>
+        </div>
+
+        <div class="form-group" data-field>
+          <label for="telephone">Téléphone *</label>
+          <input type="tel" id="telephone" inputmode="tel" placeholder="07 XX XX XX XX" autocomplete="tel" required>
+          <div class="error-msg">Entrez un numéro ivoirien valide (10 chiffres, ex. 07 12 34 56 78).</div>
+        </div>
+
+        <div class="row">
+          <div class="form-group">
+            <label for="delai">Délai souhaité *</label>
+            <select id="delai">
+              <option>Dès que possible</option>
+              <option>Dans 1 heure</option>
+              <option>Dans 2 heures</option>
+              <option>Aujourd’hui</option>
+              <option>Demain matin</option>
+              <option>Demain après-midi</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="paiement">Solde payé en *</label>
+            <select id="paiement">
+              <option>Espèces</option>
+              <option>Wave</option>
+              <option>Orange Money</option>
+              <option>MTN Money</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group" data-field>
+          <label for="ville">Ville / Commune *</label>
+          <input type="text" id="ville" placeholder="Ex : Cocody, Yopougon, Abobo, Bonoua…" autocomplete="address-level2" required>
+          <div class="error-msg">Indiquez votre ville ou commune.</div>
+        </div>
+
+        <div class="form-group" data-field>
+          <label for="adresse">Adresse précise de livraison *</label>
+          <textarea id="adresse" placeholder="Quartier, rue, immeuble, repère (près de la pharmacie…, en face de…)" autocomplete="street-address" required></textarea>
+          <div class="error-msg">Donnez une adresse ou un repère pour vous trouver.</div>
+        </div>
+
+        <button type="submit" class="btn-whatsapp" id="submitBtn">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.815 9.815 0 0012.04 2m.01 1.67c2.2 0 4.26.86 5.82 2.42a8.225 8.225 0 012.41 5.83c0 4.54-3.7 8.23-8.24 8.23-1.48 0-2.93-.39-4.19-1.15l-.3-.17-3.12.82.83-3.04-.2-.32a8.188 8.188 0 01-1.26-4.38c.01-4.54 3.7-8.24 8.25-8.24M8.53 7.33c-.16 0-.43.06-.66.31-.22.25-.87.86-.87 2.07 0 1.22.89 2.39 1 2.56 1.17 1.17 2.07 1.56 3.73 2.18.56.2 1.06.3 1.51.3.47 0 1.35-.32 1.54-.62.19-.3.19-.56.13-.62-.06-.06-.22-.1-.46-.2s-1.4-.69-1.61-.77c-.22-.08-.37-.12-.53.12-.16.25-.62.77-.76.92-.14.16-.28.18-.52.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.28.37-.42.13-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.11-.53-1.28-.72-1.75-.2-.48-.4-.4-.55-.41-.14 0-.3-.01-.46-.01z"/></svg>
+          Envoyer sur WhatsApp
+        </button>
+      </form>
+
+      <div class="notes">
+        <ul>
+          <li>Le prestataire vous envoie le prix total et le montant de l’acompte.</li>
+          <li>L’acompte se règle avant le déplacement (Wave, Orange Money ou MTN Money).</li>
+          <li>Le solde se paie à la livraison.</li>
+          <li>Médicaments sur ordonnance : photo ou original obligatoire.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Confirmation -->
+    <section id="successView" class="success" hidden aria-live="polite">
+      <h2>✅ Demande prête à être envoyée</h2>
+      <p>Si WhatsApp ne s’est pas ouvert, utilisez le premier bouton ci-dessous.</p>
+      <ol class="steps">
+        <li>Appuyez sur <strong>Envoyer</strong> dans WhatsApp pour transmettre votre message.</li>
+        <li id="photoStep">Envoyez ensuite la photo de l’ordonnance dans la même conversation.</li>
+        <li>Attendez le prix total et le montant de l’acompte.</li>
+      </ol>
+      <div class="recap" id="recap"></div>
+      <a class="btn-whatsapp" id="openWa" href="#" target="_blank" rel="noopener">Ouvrir WhatsApp</a>
+      <button type="button" class="btn-secondary" id="sharePhoto" hidden>📎 Envoyer la photo de l’ordonnance</button>
+      <button type="button" class="btn-secondary" id="copyMsg">Copier le message</button>
+      <button type="button" class="btn-secondary" id="newOrder">Nouvelle commande</button>
+    </section>
+  </div>
+</main>
+
+<footer class="footer">MediDomicile · Côte d’Ivoire<br>Cette application ne remplace pas un avis médical.</footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+// ========== CONFIGURATION ==========
+const WHATSAPP_NUMBER = "2250767573273"; // format international, sans « + »
+const MAX_FILE_MB = 10;
+const STORE_KEY = "medidomicile_contact";
+
+const $ = id => document.getElementById(id);
+const form = $("orderForm"), fileInput = $("ordonnance");
+let currentFile = null, previewUrl = null, lastMessage = "", lastUrl = "";
+
+/* ---------- Utilitaires ---------- */
+function toast(msg){
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2800);
+}
+function store(action, data){
+  try{
+    if(action === "get") return JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+    localStorage.setItem(STORE_KEY, JSON.stringify(data));
+  }catch(e){ return null; }
+}
+// Numéros ivoiriens : 10 chiffres (01/05/07 mobiles, 21/25/27… fixes), avec ou sans +225 / 00225
+function normalizePhone(raw){
+  let d = raw.replace(/[^\d+]/g, "");
+  d = d.replace(/^\+?(00)?225/, "");
+  d = d.replace(/\D/g, "");
+  return /^\d{10}$/.test(d) ? d : null;
+}
+function formatPhone(d){ return d.replace(/(\d{2})(?=\d)/g, "$1 ").trim(); }
+function fmtSize(b){ return b > 1048576 ? (b/1048576).toFixed(1) + " Mo" : Math.max(1, Math.round(b/1024)) + " Ko"; }
+
+/* ---------- Pré-remplissage (nom, téléphone, ville, adresse) ---------- */
+(function restore(){
+  const s = store("get"); if(!s) return;
+  ["nom","telephone","ville","adresse"].forEach(k => { if(s[k]) $(k).value = s[k]; });
+})();
+
+/* ---------- Photo de l’ordonnance ---------- */
+function setFile(f){
+  const err = $("fileError"); err.style.display = "none";
+  if(previewUrl){ URL.revokeObjectURL(previewUrl); previewUrl = null; }
+  if(!f){
+    currentFile = null; fileInput.value = "";
+    $("preview").hidden = true; $("uploadZone").hidden = false; return;
+  }
+  if(!f.type.startsWith("image/")){
+    err.textContent = "Choisissez une photo (JPG, PNG…)."; err.style.display = "block"; fileInput.value = ""; return;
+  }
+  if(f.size > MAX_FILE_MB * 1048576){
+    err.textContent = "Photo trop lourde (max " + MAX_FILE_MB + " Mo). Reprenez-la en qualité normale."; err.style.display = "block"; fileInput.value = ""; return;
+  }
+  currentFile = f; previewUrl = URL.createObjectURL(f);
+  $("previewImg").src = previewUrl;
+  $("previewName").textContent = f.name;
+  $("previewSize").textContent = fmtSize(f.size);
+  $("preview").hidden = false; $("uploadZone").hidden = true;
+}
+fileInput.addEventListener("change", () => setFile(fileInput.files[0] || null));
+$("removeFile").addEventListener("click", () => setFile(null));
+
+/* ---------- Validation ---------- */
+function setError(id, bad){
+  const g = $(id).closest("[data-field]"); if(g) g.classList.toggle("field-error", bad);
+  return bad;
+}
+function validate(){
+  const bad = [];
+  if(setError("medicaments", $("medicaments").value.trim().length < 3)) bad.push("medicaments");
+  if(setError("nom", $("nom").value.trim().length < 3)) bad.push("nom");
+  if(setError("telephone", !normalizePhone($("telephone").value))) bad.push("telephone");
+  if(setError("ville", $("ville").value.trim().length < 2)) bad.push("ville");
+  if(setError("adresse", $("adresse").value.trim().length < 5)) bad.push("adresse");
+  return bad;
+}
+["medicaments","nom","telephone","ville","adresse"].forEach(id =>
+  $(id).addEventListener("input", () => $(id).closest("[data-field]").classList.remove("field-error")));
+$("telephone").addEventListener("blur", () => {
+  const n = normalizePhone($("telephone").value); if(n) $("telephone").value = formatPhone(n);
+});
+
+/* ---------- Construction du message ---------- */
+function buildMessage(){
+  const L = [];
+  L.push("💊 *Nouvelle demande MediDomicile*", "");
+  L.push("*Médicaments :*", $("medicaments").value.trim(), "");
+  L.push("*Patient :* " + $("nom").value.trim());
+  L.push("*Téléphone :* " + formatPhone(normalizePhone($("telephone").value)));
+  L.push("*Délai souhaité :* " + $("delai").value);
+  L.push("*Solde payé en :* " + $("paiement").value, "");
+  L.push("*Adresse de livraison :*", $("ville").value.trim(), $("adresse").value.trim(), "");
+  L.push(currentFile
+    ? "📎 *Ordonnance :* photo envoyée juste après ce message"
+    : "⚠️ *Pas de photo d’ordonnance jointe*");
+  L.push("", "------------------------", "Merci de me confirmer :",
+    "1. Le *prix total* (médicaments + livraison)",
+    "2. Le montant de l’*acompte* à payer avant le déplacement", "",
+    "Je règle l’acompte par Wave / Orange Money / MTN Money dès réception de votre réponse.");
+  return L.join("\n");
+}
+
+/* ---------- Envoi ---------- */
+form.addEventListener("submit", e => {
+  e.preventDefault();
+  const bad = validate();
+  if(bad.length){ $(bad[0]).focus(); toast("Vérifiez les champs en rouge."); return; }
+
+  store("set", {
+    nom: $("nom").value.trim(), telephone: $("telephone").value.trim(),
+    ville: $("ville").value.trim(), adresse: $("adresse").value.trim()
+  });
+
+  lastMessage = buildMessage();
+  lastUrl = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(lastMessage);
+
+  $("recap").textContent = lastMessage;
+  $("openWa").href = lastUrl;
+  $("photoStep").hidden = !currentFile;
+  $("sharePhoto").hidden = !(currentFile && navigator.canShare && navigator.canShare({ files: [currentFile] }));
+  $("formView").hidden = true; $("successView").hidden = false;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+
+  // Ouverture directe (dans le geste de l’utilisateur) ; repli si le navigateur bloque
+  const w = window.open(lastUrl, "_blank", "noopener");
+  if(!w) toast("Appuyez sur « Ouvrir WhatsApp » pour continuer.");
+});
+
+$("sharePhoto").addEventListener("click", async () => {
+  try{
+    await navigator.share({ files: [currentFile], title: "Ordonnance – " + $("nom").value.trim() });
+  }catch(e){
+    if(e.name !== "AbortError") toast("Partage impossible. Joignez la photo avec 📎 dans WhatsApp.");
+  }
+});
+
+$("copyMsg").addEventListener("click", async () => {
+  try{
+    await navigator.clipboard.writeText(lastMessage); toast("Message copié.");
+  }catch(e){
+    const r = document.createRange(); r.selectNodeContents($("recap"));
+    const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    toast("Sélectionné : appuyez sur Copier.");
+  }
+});
+
+$("newOrder").addEventListener("click", () => {
+  $("medicaments").value = ""; setFile(null);
+  $("successView").hidden = true; $("formView").hidden = false;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+</script>
+</body>
+</html>
