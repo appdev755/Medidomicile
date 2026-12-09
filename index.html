@@ -4,10 +4,26 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d9488">
-<title>MediDomicile – Médicaments livrés chez vous</title>
-<meta name="claude:search" content="Formulaire de commande de médicaments livrés à domicile à Koumassi (Côte d’Ivoire). La personne décrit ses médicaments, ajoute la photo de l’ordonnance et son adresse, puis envoie la demande sur WhatsApp. Style simple, vert turquoise, pensé pour mobile.">
-<meta name="description" content="Commandez vos médicaments et recevez-les à domicile à Koumassi. Simple, rapide, via WhatsApp.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💊</text></svg>">
+<title>MediDomicile – Livraison de médicaments à domicile à Koumassi</title>
+<meta name="description" content="MediDomicile : commandez vos médicaments et recevez-les chez vous à Koumassi. Envoyez votre ordonnance, recevez le prix sur WhatsApp, payez l’acompte puis le solde à la livraison.">
+<link rel="canonical" href="https://medidomicile-koumassi.netlify.app/">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="robots" content="index,follow">
+<meta name="application-name" content="MediDomicile">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MediDomicile">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="MediDomicile">
+<meta property="og:title" content="MediDomicile – Livraison de médicaments à domicile à Koumassi">
+<meta property="og:description" content="MediDomicile : commandez vos médicaments et recevez-les chez vous à Koumassi. Envoyez votre ordonnance, recevez le prix sur WhatsApp, payez l’acompte puis le solde à la livraison.">
+<meta property="og:url" content="https://medidomicile-koumassi.netlify.app/">
+<meta property="og:image" content="https://medidomicile-koumassi.netlify.app/icon-512.png">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "MediDomicile", "url": "https://medidomicile-koumassi.netlify.app/", "logo": "https://medidomicile-koumassi.netlify.app/icon-512.png", "description": "MediDomicile : commandez vos médicaments et recevez-les chez vous à Koumassi. Envoyez votre ordonnance, recevez le prix sur WhatsApp, payez l’acompte puis le solde à la livraison.", "areaServed": {"@type": "AdministrativeArea", "name": "Koumassi, Abidjan, Côte d’Ivoire"}, "contactPoint": {"@type": "ContactPoint", "telephone": "+2250767573273", "contactType": "customer service", "availableLanguage": "fr"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -111,6 +127,7 @@ details[open] summary::after{content:'–'}
 details p{padding:0 0 14px;font-size:.88rem;color:var(--text-muted)}
 .wa-float{position:fixed;right:16px;bottom:max(16px,env(safe-area-inset-bottom));background:#25D366;color:#fff;font-weight:600;font-size:.92rem;padding:12px 18px;border-radius:999px;text-decoration:none;box-shadow:0 6px 20px rgba(37,211,102,.45);z-index:40}
 .footer a{color:var(--primary-dark);font-weight:600}
+.install-btn{display:block;margin:12px auto 0;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.55);border-radius:999px;padding:10px 20px;font:inherit;font-weight:600;font-size:.9rem;position:relative;z-index:1;cursor:pointer}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 </style>
 </head>
@@ -120,6 +137,7 @@ details p{padding:0 0 14px;font-size:.88rem;color:var(--text-muted)}
   <h1 class="hero-title">Vos médicaments livrés chez vous à Koumassi</h1>
   <p class="tagline">Envoyez votre ordonnance, recevez le prix sur WhatsApp, payez l’acompte et attendez le livreur.</p>
   <a class="hero-cta" href="#commander">Commander maintenant</a>
+  <button type="button" class="install-btn" id="installBtn" hidden>📲 Installer l’application</button>
 </header>
 
 <main class="main">
@@ -420,6 +438,19 @@ $("newOrder").addEventListener("click", () => {
   $("successView").hidden = true; $("formView").hidden = false;
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
+
+/* ---------- Application installable ---------- */
+let deferredPrompt = null;
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredPrompt = e; $("installBtn").hidden = false; });
+$("installBtn").addEventListener("click", async () => {
+  if(!deferredPrompt) return;
+  deferredPrompt.prompt(); await deferredPrompt.userChoice;
+  deferredPrompt = null; $("installBtn").hidden = true;
+});
+window.addEventListener("appinstalled", () => { $("installBtn").hidden = true; });
+if("serviceWorker" in navigator && location.protocol.indexOf("http") === 0){
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
 </script>
 </body>
 </html>
